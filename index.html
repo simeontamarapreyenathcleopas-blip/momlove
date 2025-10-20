@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Happy Birthday My Precious Daughter 💖</title>
+<style>
+  html,body{
+    margin:0;padding:0;height:100%;width:100%;
+    overflow:hidden;
+    font-family:'Poppins',sans-serif;
+    background: radial-gradient(circle at top,#1a237e 0%,#0d1440 80%);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    color:#fff;
+    transition:background 3s ease;
+  }
+
+  #confetti,#confetti2{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    pointer-events:none;z-index:1;
+  }
+
+  h1{
+    font-size:clamp(2.5rem,8vw,6rem);
+    margin:0;text-align:center;z-index:3;
+    text-shadow:0 0 25px rgba(173,216,230,0.6),0 0 40px rgba(173,216,230,0.3);
+    background:linear-gradient(45deg,#b0c4de,#e6e6fa,#d8bfd8);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:titlePulse 3s ease-in-out infinite;
+    padding:0 5%;
+  }
+  @keyframes titlePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+
+
+  .sub{
+    font-size:clamp(1rem,2.5vw,1.5rem);
+    color:#dcdcff;
+    margin-top:10px;
+    z-index:3;
+    letter-spacing:1px;
+    text-align:center;
+    padding:0 10%;
+  }
+
+  .wish{
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:clamp(1rem,1.8vw,1.4rem);
+    color:#ffe066;
+    text-shadow:0 0 8px rgba(255,255,200,0.6);
+    opacity:0;
+    animation:floatUp 9s linear forwards;
+    white-space:nowrap;
+  }
+
+  /* ✨ SIMPLE FLOAT-UP ANIMATION ✨ */
+  @keyframes floatUp{
+    0%{opacity:0;transform:translate(-50%,20vh) scale(0.9);}
+    10%{opacity:1;}
+    80%{opacity:1;}
+    100%{opacity:0;transform:translate(-50%,-100vh) scale(1.3);}
+  }
+
+  #loveMsg{
+    position:fixed;
+    bottom:15vh;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:clamp(1.2rem,3vw,2rem);
+    color:#ffea85;
+    text-shadow:0 0 15px rgba(255,215,0,0.8);
+    opacity:0;
+    transition:opacity 3s ease;
+    z-index:4;
+  }
+
+  /* TAP FOR SOUND PROMPT */
+  #tapPrompt{
+    position:fixed;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    background:rgba(10,10,40,0.8);
+    color:#cfd8ff;
+    padding:1rem 1.5rem;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(200,200,255,0.5);
+    font-size:clamp(1rem,2.5vw,1.3rem);
+    text-align:center;
+    cursor:pointer;
+    z-index:10;
+    opacity:0;
+    animation:tapFadeIn 1.5s forwards;
+  }
+  @keyframes tapFadeIn {
+    from {opacity:0; transform:translate(-50%,-50%) scale(0.9);}
+    to {opacity:1; transform:translate(-50%,-50%) scale(1);}
+  }
+  @keyframes tapFadeOut {
+    from {opacity:1; transform:translate(-50%,-50%) scale(1);}
+    to {opacity:0; transform:translate(-50%,-50%) scale(0.9);}
+  }
+
+  @media (orientation: landscape) and (max-height:500px) {
+    h1 { font-size: clamp(1.5rem,6vw,3rem); }
+    .sub { font-size: clamp(0.8rem,1.5vw,1rem); }
+    #loveMsg { bottom:10vh; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+<canvas id="confetti2"></canvas>
+
+<h1>Happy Birthday My Precious Daughter 💖</h1>
+<div class="sub">You are the light of my world, the joy of my heart, and the crown of my life</div>
+<div id="loveMsg">I love you, Daughter 💖</div>
+
+<div id="tapPrompt">🎵 Tap for Sound 🎵</div>
+
+<audio id="birthdayMusic" src="birthday_song.mp3" preload="auto" loop></audio>
+
+<script>
+/* =============== CONFETTI =============== */
+function createConfetti(canvas,count){
+  const ctx=canvas.getContext("2d");
+  let W=canvas.width=innerWidth,H=canvas.height=innerHeight;
+  window.addEventListener("resize",()=>{W=canvas.width=innerWidth;H=canvas.height=innerHeight;});
+  function rand(min,max){return Math.random()*(max-min)+min;}
+  class Piece{
+    constructor(){this.reset();}
+    reset(){
+      this.x=rand(0,W);this.y=rand(-H,0);
+      this.size=rand(5,12);
+      // ✨ Royal gold + blue hues
+      const hues=[45,50,200,220];
+      const hue=hues[Math.floor(Math.random()*hues.length)];
+      this.color=`hsl(${hue},90%,${rand(55,75)}%)`;
+      this.vx=rand(-2,2);this.vy=rand(3,7);
+      this.rotation=rand(0,360);this.rotSpeed=rand(-4,4);
+    }
+    update(){this.x+=this.vx;this.y+=this.vy;this.rotation+=this.rotSpeed;
+      if(this.y>H+20) this.reset();}
+    draw(){ctx.save();ctx.translate(this.x,this.y);
+      ctx.rotate(this.rotation*Math.PI/180);
+      ctx.fillStyle=this.color;
+      ctx.fillRect(-this.size/2,-this.size/2,this.size,this.size);
+      ctx.restore();}
+  }
+  const confetti=Array.from({length:count},()=>new Piece());
+  (function animate(){
+    ctx.clearRect(0,0,W,H);
+    confetti.forEach(p=>{p.update();p.draw();});
+    requestAnimationFrame(animate);
+  })();
+  return()=>{for(let i=0;i<180;i++)confetti.push(new Piece());};
+}
+const burst1=createConfetti(document.getElementById("confetti"),280);
+const burst2=createConfetti(document.getElementById("confetti2"),180);
+
+/* =============== WISHES =============== */
+const wishes = [
+  "You’ll always be my little girl 💕",
+  "May God bless you more each day, my precious daughter 🌸",
+  "You make my heart proud every single day 💖",
+  "Forever my joy, forever my love 💫",
+  "Wishing you peace, grace, and endless laughter 💕",
+  "You are my answered prayer and greatest blessing 🙏",
+  "Keep shining, my beautiful daughter ✨",
+  "May your days be bright and your dreams fulfilled 🌈",
+  "Always in my heart, always my pride 💐",
+  "Love you endlessly, my darling girl 💖",
+  "You are my heart in human form 💕",
+  "May your smile never fade, my precious girl 🌸",
+  "God’s grace shines brighter through you 🌟",
+  "My love for you grows with every sunrise 💖",
+  "You are my greatest blessing, always 🙏",
+  "Forever proud of you, my beautiful daughter 💎",
+  "You fill my heart with endless joy 💫",
+  "My baby, my pride, my forever treasure 💐",
+  "May your path be lined with light and love 🕊️",
+  "I thank God every day for you, my darling 💖",
+  "Your laughter is my favorite melody 🎵",
+  "You were born from love, and you are love itself 💕",
+  "May this year bring you peace and purpose 🌼",
+  "You are a gift I’ll cherish forever 💝",
+  "My beautiful girl, the world shines brighter with you 🌞",
+  "Your joy is my greatest reward 💫",
+  "You carry my love wherever you go 💖",
+  "So proud to call you my daughter 👑",
+  "Keep growing in grace, my sweet child 🌷",
+  "You are loved beyond words, my precious one 💕"
+];
+
+function createWish(){
+  const w=document.createElement("div");
+  w.className="wish";
+  w.textContent=wishes[Math.floor(Math.random()*wishes.length)];
+  w.style.left=(Math.random()*80+10)+"%";
+  document.body.appendChild(w);
+  setTimeout(()=>w.remove(),9000);
+}
+
+/* =============== AUDIO & PROMPT =============== */
+function startMusic(){
+  const audio=document.getElementById("birthdayMusic");
+  const tapPrompt=document.getElementById("tapPrompt");
+  if(!audio) return;
+  audio.volume=0.75;
+
+  audio.play().then(()=>{
+    tapPrompt.style.animation="tapFadeOut 1s forwards";
+    setTimeout(()=>tapPrompt.remove(),1000);
+  }).catch(()=>{
+    tapPrompt.style.display="block";
+    tapPrompt.addEventListener("click",()=>{
+      audio.play().then(()=>{
+        tapPrompt.style.animation="tapFadeOut 1s forwards";
+        setTimeout(()=>tapPrompt.remove(),1000);
+      });
+    },{once:true});
+  });
+}
+
+/* =============== MAIN SEQUENCE =============== */
+function startCelebration(){
+  startMusic();
+  burst1();setInterval(burst1,1000);
+  setInterval(burst2,1200);
+  setInterval(createWish,600);
+
+  // background transition
+  setTimeout(()=>{
+    document.body.style.background=
+      "linear-gradient(rgba(10,10,40,0.6),rgba(10,10,40,0.8)), url('bina_photo.jpg') center/cover no-repeat";
+  },4000);
+
+  // fade-in love message
+  setTimeout(()=>{document.getElementById("loveMsg").style.opacity="1";},10000);
+}
+
+window.onload=startCelebration;
+</script>
+</body>
+</html>
